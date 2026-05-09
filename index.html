@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>W.E.S.L.E.Y. Terminal</title>
+<style>
+@font-face{font-family:Galmuri;src:url('./Galmuri.ttf') format('truetype');}
+*{box-sizing:border-box;margin:0;padding:0} body{min-height:100vh;background:#000;color:#00ff90;font-family:Galmuri,monospace;display:flex;justify-content:center;align-items:center;text-align:center;}
+.phone{width:590px;height:1030px;background:#050706;border:10px solid #262f2b;border-radius:60px;padding:24px;box-shadow:0 0 0 4px #0a0f0d,0 40px 100px rgba(0,0,0,.9)}
+.screen{width:100%;height:100%;border-radius:40px;border:1px solid rgba(0,255,144,.25);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(rgba(0,255,144,.03) 50%,rgba(0,0,0,.03) 50%),radial-gradient(circle at center,#10201a 0%,#07100d 72%);background-size:100% 4px,100% 100%}
+.status-bar{height:78px;padding:26px 28px 10px;display:flex;justify-content:space-between;font-size:17px;letter-spacing:1px;}
+.main{flex:1;min-height:0;padding:34px;display:flex;justify-content:center;align-items:center;overflow:hidden;}
+.message{width:100%;font-size:25px;line-height:1.72;white-space:pre-line;cursor:pointer;}
+.intro-message{text-align:left;}.center-message{text-align:center;}.small{font-size:20px;line-height:1.62}.btn{border:1px solid #00ff90;background:rgba(0,255,144,.06);color:#00ff90;font-family:Galmuri,monospace;font-size:24px;padding:18px 22px;border-radius:16px;cursor:pointer;width:100%;}.btn.smallbtn{font-size:18px;padding:12px 14px;margin-top:12px}.btn:hover{background:rgba(0,255,144,.13)}
+.progress-box{width:100%;text-align:center}.progress-title{font-size:28px;margin-bottom:22px;text-align:center}.progress-percent{font-size:24px;margin-bottom:14px}.progress-bar{width:100%;height:28px;border:1px solid #00ff90;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.55)}.progress-fill{height:100%;width:0%;background:#00ff90;box-shadow:0 0 18px rgba(0,255,144,.45);transition:width .12s linear}
+
+.nav{height:76px;border-top:1px solid rgba(0,255,144,.25);display:none;grid-template-columns:repeat(3,1fr);background:#020403}.nav-item{display:flex;justify-content:center;align-items:center;font-size:17px;letter-spacing:2px;cursor:pointer;border-right:1px solid rgba(0,255,144,.12);background:rgba(0,0,0,.66);color:rgba(0,255,144,.55)}.nav-item:last-child{border-right:none}.nav-item.active{background:rgba(0,255,144,.08);color:#00ff90}.scroll{width:100%;height:100%;overflow-y:auto;padding-right:6px}.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:rgba(0,255,144,.45);border-radius:8px}.planet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;align-content:start}.planet-card{position:relative;height:132px;border:1px solid rgba(0,255,144,.45);border-radius:13px;overflow:hidden;background:#000;cursor:pointer}.planet-card .moon{width:100%;height:100%;object-fit:cover;display:block}.planet-card .name-img{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:84%;height:auto;filter:drop-shadow(0 0 6px #fff);pointer-events:none}.planet-card .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(0,0,0,.3)}
+.quest-list{display:flex;flex-direction:column;gap:12px;align-items:stretch}.quest-card{border:1px solid rgba(0,255,144,.38);border-radius:16px;background:rgba(0,0,0,.42);text-align:left;overflow:hidden}.quest-card.mainq{border-color:rgba(0,255,144,.70)}.quest-card.subq{border-color:rgba(110,255,192,.35);color:rgba(120,255,190,.9)}.quest-card.done{opacity:.48;border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.65);filter:grayscale(.35)}.quest-title{font-size:20px;line-height:1.55;white-space:pre-line;text-align:left;padding:16px;cursor:pointer;word-break:keep-all;overflow-wrap:break-word}.quest-title:after{content:'+';float:right;opacity:.7}.quest-card.open .quest-title{border-bottom:1px solid rgba(0,255,144,.18)}.quest-card.open .quest-title:after{content:'−'}.quest-content{display:none;padding:14px 16px 16px}.quest-card.open .quest-content{display:block}.quest-body{font-size:16px;line-height:1.72;white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}.progress-line{text-align:center;font-size:15px;margin-top:12px}.quest-actions{margin-top:10px;display:flex;gap:8px;justify-content:center}.input-box{display:none}.inline-input{width:100%;margin-top:10px;background:#000;border:1px solid rgba(0,255,144,.5);color:#00ff90;font-family:Galmuri,monospace;font-size:16px;padding:12px;border-radius:10px;text-align:center;outline:none;display:block}.popup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:rgba(0,0,0,.92);border:1px solid #00ff90;border-radius:18px;box-shadow:0 0 24px rgba(0,255,144,.28);padding:28px 34px;font-size:28px;line-height:1.45;text-align:center;display:none;min-width:320px}.screen{position:relative}.info-list{display:flex;flex-direction:column;gap:10px}.info-card{border:1px solid rgba(0,255,144,.36);border-radius:14px;background:rgba(0,0,0,.46);padding:14px;font-size:15px;text-align:center;cursor:pointer}.info-card.sticky{border-color:rgba(0,255,144,.75);position:sticky;top:0;background:#050706;z-index:2}.info-detail{white-space:pre-line;text-align:center;font-size:18px;line-height:1.65;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;text-align:center}.possible-grid div{border:1px solid rgba(0,255,144,.22);padding:8px;border-radius:10px;background:rgba(0,0,0,.35);font-size:16px}.back{margin-bottom:14px;width:auto;padding:10px 14px;font-size:15px}.complete-all{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;line-height:1.7;white-space:pre-line}
+
+.reset-btn{
+position:absolute;
+bottom:72px;
+right:12px;
+background:#111;
+border:1px solid #666;
+color:#fff;
+padding:8px 12px;
+border-radius:10px;
+font-size:12px;
+cursor:pointer;
+z-index:99;
+}
+
+
+.reset-inline{margin:0 0 14px 0;width:100%;border-color:rgba(255,255,255,.35);color:#fff;background:rgba(80,0,0,.25)}
+.planet-detail{display:flex;flex-direction:column;gap:12px;text-align:left}.planet-detail-title{text-align:center;font-size:24px;color:#00ff90}.planet-detail-desc{white-space:pre-line;font-size:16px;line-height:1.7;text-align:center;word-break:keep-all;overflow-wrap:break-word}.completed-log{border-top:1px solid rgba(0,255,144,.25);padding-top:12px}.completed-log-title{text-align:center;font-size:18px;margin-bottom:10px}.completed-item{border:1px solid rgba(0,255,144,.28);border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(0,0,0,.35)}.completed-item-title{font-size:17px;color:#00ff90;margin-bottom:8px;text-align:left}.completed-item-body{font-size:14px;line-height:1.65;white-space:pre-line;text-align:left;word-break:keep-all;overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen"><div id="popup" class="popup"></div><div class="status-bar"><span id="clock">00:00</span><span>W.E.S.L.E.Y</span><span>▮▮▮</span></div><div class="main" id="content"></div><div class="nav" id="nav"><div class="nav-item active" onclick="showTab('planet')">행성</div><div class="nav-item" onclick="showTab('coord')">좌표</div><div class="nav-item" onclick="showTab('info')">정보</div></div></div></div>
+<script>
+const PLANETS = ["Acidir", "Alcatras", "Asteroid-13", "Atlantica", "Berunah", "Calist", "Core", "Cosmocos", "Crowd", "Cubatres", "Demetrica", "Descent", "Desolation", "Dreck", "Ducksteroid-14", "Empra", "Etern", "Extort", "Faith", "Filitrios", "Fission-C", "Galatry", "Gloom", "Gratar", "Hyve", "Hyx", "Infernis", "Junic", "Lecaro", "Motra", "Narcotic", "Oldred", "Polarus", "Release", "Repress", "Roart", "Thalasso", "Trite", "Utril"];
+const IMG_MAP = {"Acidir": "ACIDIR.png", "Alcatras": "ALCATRAS.png", "Asteroid-13": "ASTEROID-13.png", "Atlantica": "ATLANTICA.png", "Berunah": "BERUNAH.png", "Calist": "CALIST.png", "Core": "CORE.png", "Cosmocos": "COSMOCOS.png", "Crowd": "CROWD.png", "Cubatres": "CUBATRES.png", "Demetrica": "DEMETRICA.png", "Descent": "DESCENT.png", "Desolation": "DESOLATION.png", "Dreck": "DRECK.png", "Ducksteroid-14": "DUCKSTROID.png", "Empra": "EMPRA.png", "Etern": "ETERN.png", "Extort": "EXTORT.png", "Faith": "FAITH.png", "Filitrios": "FILITRIOS.png", "Fission-C": "FISSION-C.png", "Galatry": "GALETRY.png", "Gloom": "GLOOM.png", "Gratar": "GRATAR.png", "Hyve": "HYVE.png", "Hyx": "HYX.png", "Infernis": "INFERNIS.png", "Junic": "JUNIC.png", "Lecaro": "LECARO.png", "Motra": "MOTRA.png", "Narcotic": "NARCOTIC.png", "Oldred": "OLDRED.png", "Polarus": "POLARUS.png", "Release": "RELEASE.png", "Repress": "REPRESS.png", "Roart": "ROART.png", "Thalasso": "THALASSO.png", "Trite": "TRITEMOON.png", "Utril": "UTRILMOON.png"};
+const TEXT_MAP = {"Acidir": "ACIDIR TEXT.png", "Alcatras": "ALCATRAS TEXT.png", "Asteroid-13": "ASTEROID-13 TEXT.png", "Atlantica": "ATLANTICA TEXT.png", "Berunah": "BERUNAH TEXT.png", "Calist": "CALIST TEXT.png", "Core": "CORE TEXT.png", "Cosmocos": "COSMOSCOS TEXT.png", "Crowd": "CROWD TEXT.png", "Cubatres": "CUBATRES TEXT.png", "Demetrica": "DEMETRICA TEXT.png", "Descent": "DESCENT TEXT.png", "Desolation": "DESOLATION TEXT.png", "Dreck": "DRECK TEXT.png", "Ducksteroid-14": "DUCKSTEROID-14 TEXT.png", "Empra": "EMPRA TEXT.png", "Etern": "ETERN TEXT.png", "Extort": "EXTORT TEXT.png", "Faith": "FAITH TEXT.png", "Filitrios": "FILITRIOS TEXT.png", "Fission-C": "FISSION-C TEXT.png", "Galatry": "GALETRY TEXT.png", "Gloom": "GLOOM TEXT.png", "Gratar": "GRATAR TEXT.png", "Hyve": "HYVE TEXT.png", "Hyx": "HYX TEXT.png", "Infernis": "INFERNIS TEXT.png", "Junic": "JUNIC TEXT.png", "Lecaro": "LECARO TEXT.png", "Motra": "MOTRA TEXT.png", "Narcotic": "NARCOTIC TEXT.png", "Oldred": "OLDRED TEXT.png", "Polarus": "POLARUS TEXT.png", "Release": "RELEASE TEXT.png", "Repress": "REPRESS TEXT.png", "Roart": "ROART TEXT.png", "Thalasso": "THALASSO TEXT.png", "Trite": "TRITE TEXT.png", "Utril": "URTIL TEXT.png"};
+
+function resetProgress(){
+  const ok = confirm("정말 진행도를 초기화하시겠습니까?\n\n모든 진행도가 처음 상태로 초기화됩니다.");
+  if(!ok) return;
+  localStorage.removeItem(STORAGE);
+  localStorage.removeItem("wesley_intro_done");
+  localStorage.removeItem("wesley_system_done");
+  location.reload();
+}
+
+const DESC = {"Galatry": "Galatry는 웨슬리 컴퍼니의 본부입니다.", "Repress": "Repress는 리썰 컴퍼니의 버려진 조선소입니다.", "Acidir": "Acidir는 한때 신비로운 유물을 수집하는 부유한 수집가들의 거주지였습니다.\n최근 이 수집가들이 정말로 불가사의한 무언가를 발견했다는 소문이 돌고 있습니다.\n그것이 정확히 무엇인지는 알 수 없지만, 그것이 나타난 이후로는 제정신인 사람이 아무도 없었다는 것만은 확실합니다.", "Alcatras": "Alcatras는 감옥섬입니다.\n가장 위험한 범죄자들만이 이곳에 수감되어 다시는 소식을 들을 수 없게 됩니다.\n이곳은 삼엄한 경비가 이루어지고 있으며, '박경포'라는 브랜드가 꽤 유명했습니다.", "Asteroid-13": "Asteroid-13은 일반적인 위성이 아니라 생체무기 실험 시설이 있는 소행성입니다.\n지금까지 이 위성에 갔던 사람 중 아무도 돌아오지 못했습니다.", "Atlantica": "Atlantica는 초신성에서 뿜어져 나온 이상 광선에 맞아 시간의 흐름에 교란이 일어났습니다.\n그 결과, Atlantica는 영원히 끊임없이 바다에 가라앉는 운명에 처하게 되었고, 모든 주민은 익사했습니다.", "Berunah": "Berunah는 끝없이 펼쳐진 사막으로, 온통 모래뿐입니다.\n모래 언덕 사이에 숨겨진 몇몇 사원을 제외하면 말입니다.\n사람들은 모래 아래에 시간의 흐름 속에 숨겨진 고대 문명이 존재한다고 말합니다.", "Calist": "Calist는 울창한 녹색 숲과 황금빛 호수 사이에 자리 잡고 있었습니다.\n그러던 어느 날, 모든 것이 무너져 내렸습니다.\n부서진 잔해만이 그 안에 남아 있습니다.", "Core": "Core는 화산재 언덕 지대에 건설된 대규모 채굴 시설입니다.\n과거 활화산 지대였던 이곳은 현재 온도가 안정되어 채굴이 가능한 지역으로 변모했습니다.", "Cosmocos": "Cosmocos는 오래전에 잊혀진 행성입니다.\n특수한 코어 중 하나와 천체 두뇌가 있는 곳이기도 합니다.", "Crowd": "Crowd는 끊임없이 증가하는 인구를 위한 대규모 거주 공간을 갖춘 수많은 위성 중 하나였습니다.\n이 위성은 대전쟁 초기에 버려졌고, 소유권은 Trite 컨트롤 코퍼레이션으로 넘어갔습니다.", "Cubatres": "Cubatres는 기묘한 형상과 더욱 기묘한 현상으로 가득한 곳입니다.\n휘발성 물질들이 풍경 곳곳에 흩어져 있고, 이들을 모아 기상천외한 기계들을 만들어냅니다.\n그중 하나가 바로 악명 높은 장치입니다.", "Demetrica": "Demetrica의 돔들은 전쟁이 끝날 때까지 안전하게 기다릴 수 있는 피난처입니다.\n분쟁 지역에서 멀리 떨어진 변방에 위치한 이곳은 주민들의 안전을 보장합니다.\n수십억 명의 사람들이 이곳을 거쳐 갔습니다.\n당신은 그들을 이곳에서 만날 수 있을 것입니다.", "Descent": "Descent는 과거 채굴 작업에 사용되었던 사막 위성입니다.\n소유권은 Trite 컨트롤 코퍼레이션으로 이전되었습니다.", "Desolation": "이 소행성에 대해서는 알려진 바가 거의 없습니다.\n갑자기 나타난 이후로 아무도 감히 방문하지 못했죠.\n그래서 제대로 된 이름조차 붙여지지 않았습니다.\n우리가 아는 것은 이곳이 매우 위험한 곳이라는 것뿐입니다.\n생명체가 전혀 없는 황량한 곳입니다.\n그래서 이곳의 이름은 바로 '황폐(Desolation)'입니다.", "Dreck": "Dreck의 소금밭은 죄수 광산 수용소로 가장 유명했습니다.\n작업 환경은 열악했지만, Core 행성의 환경만큼 가혹하지는 않았습니다.\n그러나 군대의 통제에도 불구하고, 한 채석장은 죄수들에게 점령당했습니다.", "Ducksteroid-14": "Ducksteroid-14는 러버덕 위성입니다.", "Empra": "Empra는 황제의 거처입니다.\n엠프라는 행복입니다.\n행복은 엠프라입니다.", "Etern": "Etern에는 생물학 실험이 이루어지는 과학 연구소가 있었습니다.\n이곳에서 많은 새로운 생명체가 탄생했는데, 그중에는 유명한 개코매도 있습니다.\n최근에는 지시에 따라 \"호두까기 병정 프로젝트\"를 진행하고 있었습니다.\n소문에 따르면 그들은 특정 장난감 가면을 이용해 인간 피험자의 감정을 조종했다고 합니다.", "Extort": "Extort는 천연자원, 석유, 다양한 금속 등 자원이 풍부하여 주로 자원 개발의 대상이 되었습니다.\n이후 인기 있는 관광지로 발전했으며, 소유권은 Trite 컨트롤 코퍼레이션으로 이전되었습니다.", "Faith": "Faith는 식물로 뒤덮여 있습니다.\n하지만 레비아탄의 활동으로 인해 곳곳에 구멍이 뚫려 있습니다.\nFaith에서는 낮이 반나절밖에 되지 않아 매우 빠르게 어두워집니다.", "Filitrios": "Filitrios에는 거대한 장난감 가게가 있습니다.\n온 세상이 즐거움으로 가득 찬 곳이죠.\n가장 크고 인기 있는 가게였지만, 모든 즐거운 곳에는 어두운 비밀이 숨어 있습니다.\n사람들이 실종되었고, 수많은 장난감들이 여전히 그 안에 남아 있습니다.", "Fission-C": "Fission-C에는 오래된 장난감 공장이 있었는데, 나중에 원자력 발전소로 용도가 변경되었습니다.\n하지만 이 발전소는 위생 검사 불합격으로 오래전에 폐쇄되었습니다.\n이제 이 건물은 무너져 내리고 있으며, 이곳을 방문하는 모든 사람들은 변화를 느끼며 돌아갈 것입니다.", "Gloom": "Gloom의 거대한 숲은 오랫동안 사람의 손길이 닿지 않은 채 남아 있었습니다.\n그러다 한 벌목 회사가 그곳이 벌목하기에 완벽한 장소라고 판단했죠.\n하지만 그들은 이 숲이 보호 구역이라는 사실을 전혀 몰랐습니다.", "Gratar": "Gratar는 태양계 최대 규모의 공장이 있는 곳으로 유명했습니다.\n이 시설 전체는 Etern에서 마지막으로 목격된 놀라운 발명가가 만든 인공지능에 의해 제어되었습니다.\n최근 들어 Gratar의 인공지능이 폭주했다는 소문이 돌고 있습니다.", "Hyve": "Hyve에는 세계에서 가장 큰 벌집들이 있습니다.\n많은 회사들이 이곳의 거대한 벌집에서 꿀을 채취하려고 시도했지만, 지역 주민들은 침입자를 좋아하지 않았습니다.", "Hyx": "Hyx는 완전히 소멸되었습니다.\n절대로 그곳에 가지 마십시오.\nHyx가 지켜보고 있습니다.\n일이 끝날 때까지 멈추지 않을 것입니다.\n절대 가지 마십시오.", "Infernis": "Infernis는 과거 수정과 다양한 광물을 채굴하는 데 사용되던 곳이었습니다.\n하지만 화산 활동이 증가하면서 온갖 곤충들이 시설 내부로 침입해 피난처를 찾았습니다.\n당시 건물 안에 있던 직원들은 모두 곤충에게 잡아먹히거나 극심한 열기에 익어 죽었습니다.", "Junic": "Junic의 험준한 정글 깊숙한 곳에는 고대 의식이 행해졌던 고대 사원들이 있었습니다.\n이곳은 수많은 유물이 남아 있어 고고학자들에게 매우 매력적인 장소지만, 그들이 다루고 있는 유물의 진정한 의미는 완전히 이해하지 못했을지도 모릅니다.", "Lecaro": "Lecaro는 Infernis를 공전하는 소행성으로, 표면은 화산 황무지처럼 보였습니다.\n하지만 깊숙한 곳에는 수정으로 이루어진 경이로운 광물들이 대량으로 매장되어 있었습니다.\n이 때문에 인근의 많은 채굴 회사들이 Lecaro에 매료되었지만, 불행히도 그들은 이 소행성이 지닌 위험에 대한 대비가 부족했습니다.", "Motra": "Filitrios와 인접한 Motra에는 철저하게 보호되는 감옥이 있습니다.\n이 감옥에는 온갖 종류의 죄수들이 수감되었으며, 가장 위험한 죄수들은 Alcatras 같은 더 높은 보안 등급의 감옥으로 이송되곤 했습니다.\n실제로 탈출에 성공한 사람은 극소수였습니다.\n침공을 받기 전까지는요.", "Narcotic": "Narcotic은 전쟁 중 의료 저장 시설로 사용되었던 늪지대입니다.\n소유권은 Trite 컨트롤 코퍼레이션으로 이전되었습니다.", "Oldred": "Oldred는 가장 가치 있는 위성 중 하나입니다.\n많은 부를 가진 것이 아니라 놀라운 양의 석유 덕분입니다.\n이러한 이유로 죽음과 파괴의 힘든 시기에 석유 채굴장이 생겼습니다.\n하지만 이것이 얼마나 큰 실수였는지는 이미 때가 늦은 후에야 비로소 알게 되었습니다.", "Polarus": "Polarus에는 전설적인 '폴라 금고'가 있습니다.\n이 금고에는 회사가 파산하기 전까지 매우 귀중한 자산이 있었습니다.\n이 회사는 매우 높은 고용률로 유명했습니다.\n또한 직원 중 상당수가 해고된 후 마법처럼 사라진 것으로 보입니다.", "Release": "Release는 무성하고 울창한 숲이 있는 행성으로 소유권이 Trite 컨트롤 코퍼레이션으로 이전될 때까지 대부분 훼손되지 않은 채로 남아있었습니다.", "Roart": "Junic 숲 깊숙한 곳에는 Roart라는 금으로 가득 찬 사원이 있습니다.\n하지만, 그곳은 경비가 삼엄하며, 장로는 침입자에게 친절을 베풀지 않습니다.", "Thalasso": "바다 깊은 곳에는 오랫동안 잊혀진 보물이 잠들어 있습니다.\nThalasso 신전에는 우리가 고대인이라고 부르던 많은 사람들이 살고 있었습니다.\n그들에게는 현재는 비정상적이라고 여겨지는 생활 방식과 의식이 있었습니다.", "Trite": "한때 번성하던 행성, Trite는 누구나 꿈꾸던 곳이었습니다.\n하지만 전쟁이 한창일 때는 재앙과 같은 공격이 일어나 도시가 잿더미가 되었습니다.\n많은 사람들이 도망치며 물건을 두고 떠났습니다.\n하지만 여전히 전쟁의 흔적들로 가득 차 있습니다.", "Utril": "포자 도마뱀의 서식지인 Utril에는 거미류가 뒤덮여 있습니다.\n이 행성에는 야생동물 복제에 대한 연구실이 있습니다.\n포자 도마뱀의 상품을 더 잘 수확하기 위해서입니다.\n하지만 모든 과학에는 위험이 따르기 마련입니다."};
+const STORAGE='wesley_state_rebuild_v1';
+const content=document.getElementById('content'), nav=document.getElementById('nav');
+let state;
+function baseState(){return {introDone:false,unlocked:['Galatry','Repress'],completed:{},questInputs:{},currentTab:'planet'};}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state));}
+function load(){ if(location.search.includes('reset=1')) localStorage.removeItem(STORAGE); try{state=JSON.parse(localStorage.getItem(STORAGE))||baseState()}catch(e){state=baseState()} ensureAutoExplore(); save(); }
+function norm(s){return (s||'').toLowerCase().replace(/\s+/g,'').replace(/[\-_'".]/g,'')}
+function isUnlocked(p){return state.unlocked.includes(p)}
+function unlockPlanet(p){ if(!PLANETS.includes(p)) return false; if(!isUnlocked(p)){state.unlocked.push(p); state.unlocked.sort((a,b)=>a.localeCompare(b)); save(); return true;} return false; }
+function complete(id){state.completed[id]=true; save(); ensureQuestUnlocks();}
+function isDone(id){return !!state.completed[id]}
+function addInput(id,val){ if(!state.questInputs[id]) state.questInputs[id]=[]; if(!state.questInputs[id].includes(val)) state.questInputs[id].push(val); save();}
+function inputCount(id){return (state.questInputs[id]||[]).length}
+function ensureAutoExplore(){state.unlocked.sort((a,b)=>a.localeCompare(b));}
+function showPopup(msg){const p=document.getElementById('popup'); p.innerHTML=msg; p.style.display='block'; setTimeout(()=>p.style.display='none',1400)}
+function updateClock(){const now=new Date();document.getElementById('clock').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')} setInterval(updateClock,1000);updateClock();
+const intro=[`여기는 웨슬리.\n\n웨슬리 컴퍼니의\n마지막 원정대장이다.\n\n마지막으로 파견된 원정대는\n모두 전멸했다.`,`이 메시지를 읽고 있다는 건,\n누군가 웨슬리 시스템에\n접속했다는 뜻이겠지.\n\n시간이 없다.\n핵심만 말하겠다.`,`우리는\n자네들과 똑같은\n리썰 컴퍼니의 사원이었다.\n\n하지만\n웨슬리 행성계를 발견한 뒤`,`그 끝에\n리썰 컴퍼니의 진실이\n존재할 가능성을 확인했다.\n\n자네들도 이 끝없이 반복되는\n거지같은 짓거리에서 벗어나고 싶다면,\n\n함선 시스템을 업데이트하고,\n우리의 좌표를 따라\n원정을 시작해라.`];
+const sys=[`SYSTEM UPDATE COMPLETE\n\nW.E.S.L.E.Y. EXPEDITION SYSTEM ONLINE\n\n웨슬리 프로토콜 가동.`,`프로 손전등, 무전기, 삽을 포함한\n원정대 장비 지급 완료.`,`신호 해석기 활성화.\ntransmit 명령어 사용 가능.`,`LGU 인터페이스 연결 완료.\n업그레이드 기능 사용 가능.`,`미확인 생명체 대응방안 발견.`,`잽건 사용 시\n거인, 벌, 슬라임 제거 가능.\n\n식칼 사용 시\n코일헤드, 터렛 무력화 가능.\n\n스크랩 활용 시\n제스터 무력화 가능.`,`사용자 생존 확률 상승.`,`원정을 시작하십시오.`,`안녕하세요.\n원정대 기록 시스템 W.E.S 입니다.\n\n기존의 행성 데이터를 초기화하고,\n신규 행성 등록을 시작합니다.\n\nGalatry\nRepress\n\n두 개의 행성이\n탐사 가능 상태로 등록되었습니다.`,`탐사 가능 상태로 등록된 행성은\n행성 탭에서 확인할 수 있습니다.\n\n행성 탭에서는 조건에 따라\n각 행성의 정보와 완료한 좌표의 정보를\n다시 확인할 수 있습니다.`,`좌표 탭에서는\n선대 원정대의 기록을 기반으로\n행동 지침이 제공됩니다.\n\n지침을 따라가면\n원정을 보다 수월하게\n진행할 수 있습니다.`,`정보 탭에서는\n원정에 필요한 물품에 대한 정보를\n확인할 수 있습니다.\n\n안내를 종료합니다.\n원정을 시작하십시오.`];
+let introPage=0, sysPage=0;
+function startIntro(){content.innerHTML=`<div class="signal message center-message" onclick="nextIntro()" style="font-size:58px">NEW SIGNAL</div>`}
+function nextIntro(){ if(introPage<intro.length){content.innerHTML=`<div class="message intro-message" onclick="nextIntro()">${intro[introPage++]}</div>`} else {content.innerHTML=`<button class="btn" onclick="updateSystem()">UPDATE SYSTEM</button>`}}
+function updateSystem(){content.innerHTML=`<div class="progress-box"><div class="progress-title">SYSTEM UPDATING</div><div class="progress-percent" id="percent">0%</div><div class="progress-bar"><div class="progress-fill" id="fill"></div></div></div>`;let pc=0;let t=setInterval(()=>{pc+=Math.floor(Math.random()*7)+2;if(pc>=100){pc=100;clearInterval(t);setTimeout(showSys,500)}document.getElementById('percent').textContent=pc+'%';document.getElementById('fill').style.width=pc+'%'},180)}
+function showSys(){ if(sysPage<sys.length){content.innerHTML=`<div class="message center-message" onclick="showSys()">${sys[sysPage++]}</div>`} else {state.introDone=true;save();showMain()} }
+function showMain(){nav.style.display='grid';showTab(state.currentTab||'planet')}
+function setActive(tab){document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));({planet:0,coord:1,info:2}[tab]!==undefined)&&document.querySelectorAll('.nav-item')[{planet:0,coord:1,info:2}[tab]].classList.add('active');state.currentTab=tab;save()}
+function showTab(tab){setActive(tab); if(tab==='planet') renderPlanets(); if(tab==='coord') renderQuests(); if(tab==='info') renderInfo();}
+function renderPlanets(){let list=state.unlocked.slice().sort((a,b)=>a.localeCompare(b));content.innerHTML=`<div class="scroll"><div class="planet-grid">${list.map(p=>`<div class="planet-card" title="${p}" onclick="showPlanetDetail('${p}')"><img class="moon" src="assets/moons/${IMG_MAP[p]}" onerror="this.style.display='none'"><img class="name-img" src="assets/moons/${TEXT_MAP[p]}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="fallback" style="display:none">${p}</div></div>`).join('')}</div></div>`}
+function cleanQuestTitle(title){return (title||'').replace(/^\[/,'').replace(/\]$/,'')}
+function completedQuestLogsForPlanet(p){
+ let logs=[];
+ if(isDone('explore_'+p)) logs.push(exploreQuest(p));
+ visibleQuests().forEach(qq=>{
+   if(isDone(qq.id) && cleanQuestTitle(qq.title).startsWith(p+' - ') && !logs.some(x=>x.id===qq.id)) logs.push(qq);
+ });
+ return logs;
+}
+function showPlanetDetail(p){
+ let logs=completedQuestLogsForPlanet(p);
+ let logHtml=logs.length ? logs.map(qq=>`<div class="completed-item"><div class="completed-item-title">${cleanQuestTitle(qq.title)}</div><div class="completed-item-body">${formatQuestBody(qq.body)}</div></div>`).join('') : '<div class="completed-item"><div class="completed-item-body" style="text-align:center">아직 완료한 좌표 정보가 없습니다.</div></div>';
+ content.innerHTML=`<div class="scroll"><button class="btn back" onclick="renderPlanets()">뒤로</button><div class="planet-detail"><div class="planet-detail-title">${p}</div><div class="planet-detail-desc">${DESC[p]||''}</div><div class="completed-log"><div class="completed-log-title">완료한 좌표 정보</div>${logHtml}</div></div></div>`;
+}
+
+function q(id,title,body,kind='main',opts={}){return {id,title,body,kind,...opts}}
+function exploreQuest(p){return q('explore_'+p,`[${p} - 탐사]`,`${DESC[p]||''}\n\n${p}에 착륙하세요.`,'main',{type:'normal'})}
+function visibleQuests(){let arr=[];state.unlocked.forEach(p=>{if(!isDone('explore_'+p)) arr.push(exploreQuest(p));});
+// always active sub coordinate discovery
+arr.push(q('wesley_coord','[Wesley - 좌표 발견]',`좌표는 행성 내 고철로도 등록이 가능합니다.\n해당 방법을 사용하여 행성을 발견했다면, 행성 이름을 등록해주세요.\n\n진행도: ${state.unlocked.length} / ${PLANETS.length}`,'sub',{type:'unlockAny'}));
+// followups by completed explore/quest
+if(isDone('explore_Galatry')){arr.push(q('gal_video','[Galatry - 비디오 테이프 확보]',`Galatry에는 지침이 포함된 비디오 테이프가 총 4개 있습니다.\n비디오 테이프를 3층 영사기에 삽입하세요.\n\n진행도: ${inputCount('gal_video')} / 4`,'main',{type:'unlockMulti',answers:['Hyx','Asteroid-13','Motra','Infernis'],max:4}));arr.push(q('gal_items','[Galatry - 지침 물품 수집]',`Galatry 선물 가게에는 가끔 지침이 포함된 물품들이 입고됩니다.\n정보 탭에서 지침이 포함된 물품을 확인하여 구매한 후, 좌표를 등록하세요.\n\n진행도: ${inputCount('gal_items')} / 2`,'main',{type:'unlockMulti',answers:['Dreck','Crowd'],max:2}));}
+if(isDone('explore_Repress')) arr.push(q('repress_repair','[Repress - 함선 수리]',`함선 수리 방법은 정보 탭에서 확인할 수 있습니다.\n외부에 있는 버려진 함선을 수리하세요.`,'main',{type:'normal'}));
+if(isDone('repress_repair')) arr.push(q('repress_end1','[Repress - 결말 1]',`운명 아이템을 장착하지 않고, 함선을 이륙하세요.`,'main',{type:'normal'}));
+if(isDone('empra_overseer')) arr.push(q('repress_end2','[Repress - 결말 2]',`운명 아이템, 해롤드의 조각(Chunk of harold)를 삽입하고 함선을 이륙하세요.`,'main',{type:'normal'}));
+if(isDone('explore_Asteroid-13')) arr.push(q('jeff1','[Asteroid-13 - 제프리의 메시지 확보 1]',`행성 외부에서 Geoffrey's final message를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Junic']}));
+if(isDone('explore_Junic')) arr.push(q('jeff2','[Junic - 제프리의 메시지 확보 2]',`행성 외부에서 Geoffrey's log 4를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Etern']}));
+if(isDone('explore_Etern')) arr.push(q('jeff3','[Etern - 제프리의 메시지 확보 3]',`행성 외부에서 Geoffrey's log 3을 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Polarus']}));
+if(isDone('jeff3')&&isDone('explore_Polarus')) arr.push(q('jeff4','[Polarus - 제프리의 메시지 확보 4]',`행성 외부에서 Geoffrey's log 2를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Calist']}));
+if(isDone('explore_Infernis')) arr.push(q('cunn1','[Infernis - 커닝햄 여행 일지 확보 1]',`행성 외부에서 Cunningham's travel log 1을 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Acidir']}));
+if(isDone('explore_Acidir')) arr.push(q('cunn3','[Acidir - 커닝햄 여행 일지 확보 3]',`행성 외부에서 Cunningham's travel log 3을 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Polarus']}));
+if(isDone('cunn3')&&isDone('explore_Polarus')) arr.push(q('cunn4','[Polarus - 커닝햄 여행 일지 확보 4]',`행성 외부에서 Cunningham's travel log 4를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Cosmocos']}));
+if(isDone('explore_Motra')){arr.push(q('radio1','[Motra - 라디오 메시지 확보 1]',`행성 외부에서 Radio message 1을 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.\n\n진행도: ${inputCount('radio1')} / 2`,'main',{type:'unlockMulti',answers:['Fission-C','Oldred'],max:2}));arr.push(q('motra_hive','[Motra - 벌집 수색]',`내부의 비상구를 이용하여 행성 외부로 이동하면, 파괴 가능한 벌집이 있습니다.\n벌집을 파괴하고 비디오 테이프를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Hyve']}));}
+if(isDone('explore_Lecaro')) arr.push(q('lecaro_hive','[Lecaro - 벌집 수색]',`종유석을 부순 후, 왼쪽 벽을 따라 밖으로 나가세요.\n오른쪽 언덕 위로 올라가면 바위 위에 벌집이 있습니다.\n벌집을 파괴하고 비디오 테이프를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Hyve']}));
+if(isDone('explore_Oldred')){arr.push(q('radio2','[Oldred - 라디오 메시지 확보 2]',`행성 외부에서 Radio message 2를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Trite']}));arr.push(q('oldred_duck','[Oldred - 러버덕 낙서]',`행성 외부에서 "WHERE IS ??????????-???"라는 낙서를 찾아 상호작용하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Ducksteroid-14']}));}
+if(isDone('explore_Trite')) arr.push(q('radio3','[Trite - 라디오 메시지 확보 3]',`행성 외부에서 Radio message 3을 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Filitrios']}));
+if(isDone('explore_Filitrios')) arr.push(q('radio4','[Filitrios - 라디오 메시지 확보 4]',`행성 외부에서 Radio message 4를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Demetrica']}));
+if(isDone('explore_Hyx')) arr.push(q('hyx_tape','[Hyx - 비디오 테이프 확보]',`내부에서 확정적으로 생성되는 비디오 테이프를 확보하여 기록하세요.\n\n기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Empra']}));
+if(isDone('explore_Empra')) arr.push(q('empra_harold','[Empra - 거대한 헤롤드 확보]',`내부에서 확정적으로 생성되는 Huge harold (Atomic bomb) 원자 폭탄 고철을 확보하세요.`,'main',{type:'normal'}));
+if(isDone('empra_harold')) arr.push(q('empra_overseer','[Empra - 오버시어 처치]',`카트 중앙에 장치를 설치하십시오.\nEmpra 내부가 매우 위험할 수 있으므로, 미리 장치를 준비해 오는 것이 좋습니다.\n\n카트 앞쪽에 거대한 헤롤드를 배치하십시오.\n정문 근처에는 박격포가 설치되어 있으며, 이를 조작하여 정문 앞에 있는 거대한 동화 씨앗을 조준해야 합니다.\n\n내부에는 제어판으로 이어지는 유일한 비상구가 하나 있으며, 이 구역은 제트팩을 통해서도 접근할 수 있습니다.\n\n안내에 따라, 제어판을 조작하여 박격포를 발사하고 씨앗을 파괴하십시오.\n그러면, 감독관이 분노하여 외부 주변에 수많은 촉수를 뻗어낼 것이며, 촉수에 접촉하면 사망합니다.\n\n지시에 따라 제어판을 다시 조작하여 크레인을 움직여 선로를 들어 올리면, 수레도 뒤로 밀려납니다.\n수레로 달려가 탑승 후, 함선으로 돌아가세요.\n\n수레 레버를 당기면, 즉시 수레에서 뛰어내리라는 경고가 표시됩니다.\n수레에서 뛰어내리고 오버시어를 처치하세요.\n\n오버시어를 처치한 후, 함선 뒤편의 운명 아이템을 획득하세요.\n획득한 후, 해당 아이템의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Chunk of harold']}));
+if(isDone('explore_Calist')) arr.push(q('apparatus_calist','[Calist - 장치 확보]',`행성 외부에서 특수한 장치를 확보하세요.\n\n장치를 확보한 후, 해당 장치의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Royal Apparatus','Royal']}));
+if(isDone('explore_Cosmocos')) arr.push(q('apparatus_cosmocos','[Cosmocos - 장치 확보]',`내부의 비상구를 이용하여 행성 외부로 이동한 뒤, 특수한 장치를 확보하세요.\n\n장치를 확보한 후, 해당 장치의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Cosmic Apparatus','Cosmic']}));
+if(isDone('explore_Demetrica')) arr.push(q('apparatus_demetrica','[Demetrica - 장치 확보]',`행성 외부에서 특수한 장치를 확보하세요.\n\n장치를 확보한 후, 해당 장치의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Bloody Apparatus','Bloody']}));
+let anyApp=isDone('apparatus_calist')||isDone('apparatus_cosmocos')||isDone('apparatus_demetrica'); if(anyApp) arr.push(q('gal_secret_room','[Galatry - 비밀 공간]',`Galatry 내부에는 비밀 공간이 있습니다.\n비축 벌레 동상을 움직여 비밀 공간을 찾을 수 있습니다.\n\n비밀 공간에 진입한 후, 비밀 공간 안에 있는 미확인 생명체의 이름을 입력하세요.\n\n한글명으로 입력하세요.`,'main',{type:'itemAnswer',answers:['집사']}));
+if(isDone('gal_secret_room')) arr.push(q('gal_secret_device','[Galatry - 비밀 장치 작동]',`특정 행성들에서 특수한 장치를 확보한 후 비밀 장치를 작동하세요.`,'main',{type:'normal'}));
+
+// newly added quest chains
+if(isDone('explore_Infernis')) arr.push(q('map_infernis','[Infernis - 지도 발견 1]',`배의 오른쪽 뒤편으로 난 길을 따라가면 바닥에 그려진 지도를 발견할 수 있습니다. 지도와 상호작용하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Atlantica']}));
+if(isDone('explore_Atlantica')) arr.push(q('map_atlantica','[Atlantica - 지도 발견 2]',`배 왼쪽으로 간 후, 길을 따라 계속 가면 비상구가 나오고, 그 오른쪽에 다리가 있습니다. 다리를 밀면 바닥에 지도가 그려진 구조물이 나옵니다. 지도와 상호작용하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Lecaro']}));
+if(isDone('explore_Lecaro')) arr.push(q('map_lecaro','[Lecaro - 지도 발견 3]',`배 뒤쪽에 생성된 삽을 이용하여, 종유석을 부순 후 오른쪽으로 이동하세요. 용암 강을 지나 계속 오른쪽으로 가세요. 비상구에 도착하기 전, 왼쪽에 지도가 있는 작은 틈이 있습니다. 지도와 상호작용하세요.
+
+종유석은 식칼이나 곡괭이로도 부술 수 있습니다.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Thalasso']}));
+if(isDone('explore_Thalasso')){arr.push(q('map_thalasso','[Thalasso - 지도 발견 4]',`배 앞쪽 왼쪽 길로 가서 좌회전 후 계속 직진하세요. 이곳은 Lecaro에서 신비로운 목소리가 언급했던 "익사실"로 이어지며, 비상구 중 하나도 이곳에 있습니다. 이 방의 바닥에 서 있으면 물이 차오르기 시작하는데, 기둥 위로 뛰어올라 탈출하거나 비상구로 들어가면 익사를 피할 수 있습니다. 안전해진 후, 방 바닥에 웅크리고 들어갈 수 있는 구멍이 나타나며, 이 곳에 지도가 있습니다. 지도와 상호작용하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Utril']}));arr.push(q('thalasso_heart','[Thalasso - 인간의 심장 확보]',`교차로에서 왼쪽 길은 물에 부분적으로 잠긴 방으로 이어집니다. 받침대 위에 비홀더의 눈(Beholder's eye)를 놓으면 받침대 앞에 있는 하트 모양 문이 열립니다. 이 문을 열면 받침대 위에 인간의 심장(Human Heart) 7개가 놓인 숨겨진 방이 나옵니다. 인간의 심장을 확보하세요.`,'sub',{type:'normal'}));}
+if(isDone('explore_Junic')) arr.push(q('junic_jack_ritual','[Junic - 잭의 의식]',`Junic 내부에서 무작위로 생성되거나 Galetry의 선물 가게에서 구입할 수 있는 잭의 해골(Jack's skull)을 가지고 있으면, 의식용 제단에서 살아남을 수 있습니다. 비상구와 함선 사이의 새로운 지름길이 열리며, 함선 뒤쪽 오른쪽, 로그 번역기 왼쪽에 또 다른 길이 열립니다. 이 길을 따라가 거대한 해골을 마주치세요.
+
+마주친 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Roart']}));
+if(isDone('explore_Roart')) arr.push(q('roart_altar','[Roart - 제단 활성화]',`인간의 심장(Human Heart) 조각 4개를 획득하세요. 인간의 심장은 Galetry의 선물 가게나 ${isUnlocked('Thalasso')?'Thalasso':'???'} 외부에 있는 숨겨진 방을 이용하여 획득할 수 있습니다. 함선 뒤쪽에서 함선을 바라보고 오른쪽으로 돌고, 왼쪽으로 돌고, 맨 오른쪽으로 돌고, 보라색 장미가 있는 길로 좌회전하여 여러 개의 제단이 있는 녹색 불빛이 나타날 때까지 직진하세요. 안내에 따라 피의 제단에 심장을 넣어 제단을 활성화하세요.`,'main',{type:'normal'}));
+if(isDone('roart_altar')) arr.push(q('roart_emma','[Roart - 엠마 처치]',`파란색 불빛으로 뛰어들어 변형된 외부 공간으로 이동하세요. 제단 구역에서 오른쪽으로 나와 불빛을 따라 돌 플랫폼에 도착할 때까지 이동하세요. 근처에 나타나는 엠마를 찾아 상호작용하여 시체를 수습하고 플랫폼 위에 올려놓으세요. 칼날을 조작하여 엠마를 처치하세요.`,'main',{type:'normal'}));
+if(isDone('roart_emma')) arr.push(q('roart_moon_ending','[Roart - 결말 초승달]',`엠마의 머리를 집어들고 돌 플랫폼 아래쪽 지도에서 묻을 위치를 찾으세요. 묻을 위치는 삽과 X 표시로 되어 있으며, 지도상의 위치는 별표로 표시되어 있고, 일반 외부로 돌아가는 포탈은 화살표로 표시되어 있습니다. 촛불로 둘러쌓인 흙더미를 조작하여 엠마의 머리를 묻고 특별한 아이템을 획득하세요.
+
+획득한 특별한 아이템 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Soul orb']}));
+if(isDone('explore_Utril')){arr.push(q('map_utril','[Utril - 지도 발견 5]',`시험관 옆에 있는 비상구를 찾으세요. 아래로 이어지는 길을 따라가다 오른쪽에 있는 구멍을 잘 살펴보세요. 그 구멍 안에는 바닥에 그려진 지도가 있습니다. 지도와 상호작용하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Cubatres']}));arr.push(q('utril_research4','[Utril - 해링턴의 연구 확보]',`내부에서 무작위로 생성되는 Harrington's research 4를 확보하세요.`,'sub',{type:'normal'}));arr.push(q('utril_crash_log','[Utril - 해링턴의 추락 기록 확보]',`내부에서 무작위로 생성되는 해링턴의 추락 기록(Harrington's Crash Log)을 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Desolation']}));}
+if(isDone('utril_research4')) arr.push(q('repress_end4','[Repress - 결말 4]',`운명 아이템 Harrington's research 4를 삽입하고 함선을 이륙하세요.`,'main',{type:'normal'}));
+if(isDone('explore_Cubatres')) arr.push(q('cubatress_cube','[Cubatress - 큐브 확보]',`함선 앞쪽에서 왼쪽 벽을 따라 이동하다 보면 큐브 하나를 발견할 수 있습니다. 그 후, 오른쪽 벽을 따라 이동하면 조각을 둘러싼 여러 석화된 형체들을 만날 수 있습니다.
+
+큐브를 획득한 후, 해당 큐브의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Crystal cube']}));
+if(isDone('explore_Dreck')) arr.push(q('dreck_pedro','[Dreck - 페드로의 쪽지 확보]',`내부에서 확정적으로 생성되는 Pedro's note 3를 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Core']}));
+if(isDone('explore_Core')) arr.push(q('core_task4','[Core - 작업 일지 확보 1]',`내부에서 확정적으로 생성되는 My task 4를 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Faith']}));
+if(isDone('explore_Faith')) arr.push(q('faith_task5','[Faith - 작업 일지 확보 2]',`Faith의 외부에는 돌로 된 제단에 여러 개의 상호작용 가능한 레버가 있습니다. 레버를 당기면 빛의 색이 변하고 소리가 들립니다. 레버에 도달하는 가장 쉬운 방법은 흙길을 따라 가는 것이며, 총 여섯 개의 레버가 있습니다. 레버를 모두 당기면, 배의 오른쪽 뒤편, Cosmocos 제단 근처에 있는 거대한 바위 안에 숨겨진 공간이 열립니다. 그 안에 있는 My task 5를 확보하여 기록하세요. 또한, 상호작용 가능한 신비로운 물체가 있습니다.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Berunah']}));
+if(isDone('cubatress_cube')&&isDone('explore_Berunah')) arr.push(q('berunah_seed_get','[Berunah - 부화의 씨앗 확보]',`모래폭풍이 지나가면 정문 바로 앞에 계단이 나타납니다. 이 계단을 내려가면 왼쪽에 상호작용 가능한 조각상이 있는 공간에 도착합니다. 조각상과 상호작용한 후, ${isUnlocked('Cubatres')?'Cubatress':'???'} 외부에 있는 큐브를 조각상의 빛이 새어 나오는 구멍에 넣으면 숨겨진 방이 나타납니다. 방 안에는 다섯 개의 씨앗과 방 끝에 빛나는 눈이 있습니다. 이 씨앗을 모두 배로 가져가십시오. 눈에 다가가면 씨앗을 어떻게 사용해야 하는지 설명을 들을 수도 있습니다.`,'main',{type:'normal'}));
+const seedIds=['seed_altar_etern','seed_altar_filitrios','seed_altar_fission','seed_altar_gloom','seed_altar_utril']; const seedDone=seedIds.filter(id=>isDone(id)).length;
+if(isDone('berunah_seed_get')) arr.push(q('berunah_seed_place','[Berunah - 부화의 씨앗]',`${['Etern','Filitrios','Fission-C','Gloom','Utril'].map(p=>isUnlocked(p)?p:'???').join(', ')}의 외부에 있는 제단에 부화의 씨앗을 놓으세요. 당신이 해고된다면 처음부터 다시 진행해야 합니다. 다섯 개의 부화의 씨앗을 모두 놓으면 Berunah의 외부가 변합니다. 다섯 개의 씨앗을 모두 배치하고, Berunah의 숨겨진 방으로 돌아가십시오.
+
+진행도: ${seedDone} / 5`,'main',{type:'progressOnly',current:seedDone,max:5}));
+if(isDone('berunah_seed_get')&&isDone('explore_Etern')) arr.push(q('seed_altar_etern','[Etern - 부화의 제단 활성화 1]',`Etern 외부에 있는 제단에 부화의 씨앗을 배치하여 제단을 활성화 하세요.`,'sub',{type:'normal'}));
+if(isDone('berunah_seed_get')&&isDone('explore_Filitrios')) arr.push(q('seed_altar_filitrios','[Filitrios - 부화의 제단 활성화 2]',`Filitrios 외부에 있는 제단에 부화의 씨앗을 배치하여 제단을 활성화 하세요.`,'sub',{type:'normal'}));
+if(isDone('berunah_seed_get')&&isDone('explore_Fission-C')) arr.push(q('seed_altar_fission','[Fission-C - 부화의 제단 활성화 3]',`Fission-C 외부에 있는 제단에 부화의 씨앗을 배치하여 제단을 활성화 하세요.`,'sub',{type:'normal'}));
+if(isDone('berunah_seed_get')&&isDone('explore_Gloom')) arr.push(q('seed_altar_gloom','[Gloom - 부화의 제단 활성화 4]',`Gloom 외부에 있는 제단에 부화의 씨앗을 배치하여 제단을 활성화 하세요.`,'sub',{type:'normal'}));
+if(isDone('berunah_seed_get')&&isDone('explore_Utril')) arr.push(q('seed_altar_utril','[Utril - 부화의 제단 활성화 5]',`Utril 외부에 있는 제단에 부화의 씨앗을 배치하여 제단을 활성화 하세요.`,'sub',{type:'normal'}));
+if(isDone('berunah_seed_place')) arr.push(q('berunah_purify','[Berunah - 정화의 제단]',`숨겨진 방 안에 오버시어의 조각(Chunk of Overseer)이 있을 것입니다. 정문 근처에 있는 조각상을 바라보고 있는 레버를 조작할 수 있게 됩니다. 이 레버를 작동시키면 정화의 제단이 올라가고, 그 안에 오버시어의 조각을 넣고, 운명 아이템을 획득하세요.
+
+획득한 후, 해당 아이템의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Stone of purification']}));
+if(isDone('berunah_purify')) arr.push(q('repress_end3','[Repress - 결말 3]',`운명 아이템, 정화의 돌(Stone of purification)을 삽입하고 함선을 이륙하세요.`,'main',{type:'normal'}));
+if(isDone('explore_Crowd')){arr.push(q('crowd_tape','[Crowd - 비디오 테이프 확보]',`내부에서 무작위로 생성되는 비디오 테이프인, Medicate the unwell을 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Narcotic']}));arr.push(q('trial1_crowd','[Crowd - 시련 1]',`내부에서 라디오 세 대를 찾아 각각 채널을 바꾸세요. 내부에서 직원이 있는 수영장 방을 찾아 빨간 버튼을 누르세요. 빨간 버튼 아래에 가스통이 나타납니다. 내부에서 차고를 찾아 가스통을 차 옆에 있는 발전기에 넣으세요. 수영장 방으로 돌아가 빨간 버튼을 다시 누르고 직원이 죽을 때까지 기다리세요. 죽은 직원 아래에 시련 보상이 나타납니다.
+
+시련 보상을 획득한 후, 그 중 티켓의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Teach the disloyal ticket','Teach the disloyal']}));}
+if(isDone('explore_Narcotic')){arr.push(q('narcotic_tape','[Narcotic - 비디오 테이프 확보]',`내부에서 무작위로 생성되는 비디오 테이프인, Incinerate the lies를 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Descent']}));arr.push(q('trial2_narcotic','[Narcotic - 시련 2]',`함선 바로 뒤에 있는 창고로 들어가세요. 직원에게 연결된 기계 옆에 있는 가스통을 집어 들고, 기계에 연결된 선을 따라 올바른 발전기로 이동하여 가스를 주입하세요. 잘못된 발전기에 가스를 주입하면 폭발로 사망합니다. 이 창고에서 나와 노란색 표지판을 따라 다른 창고로 이동하세요. 이 창고는 함선 앞쪽 왼쪽 편에 있습니다. 이 창고에서 산성 용기 두 개를 가져오세요. 직원이 있는 창고로 돌아가 산성 용기 두 개를 기계에 붓고 직원이 죽을 때까지 기다리세요. 죽은 직원 앞 바닥에 보상이 나타납니다.
+
+시련 보상을 획득한 후, 그 중 티켓의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Medicate the unwell ticket','Medicate the unwell']}));}
+if(isDone('explore_Descent')){arr.push(q('descent_tape','[Descent - 비디오 테이프 확보]',`내부에서 무작위로 생성되는 비디오 테이프인, Grind the deluded를 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Extort']}));arr.push(q('trial3_descent','[Descent - 시련 3]',`내부에서 직원이 있는 방을 찾으세요. 이 방은 보통 정문 엘리베이터 근처에 있습니다. 직원 앞에 있는 파쇄기에 가짜 물품 8개를 찾아 넣으세요. 가짜 물품들은 내부 선반 위에 나타납니다. 이 방에 있는 빨간 버튼을 누르고, 직원 위쪽 화면에 세 개의 기호가 나타날 때까지 기다린 후, 그 기호들을 기억하세요. 내부에서 기호가 그려진 파이프와 조작 가능한 밸브가 있는 방을 찾으세요. 이전에 봤던 것과 같은 기호가 그려진 파이프의 밸브 세 개를 돌리세요. 직원이 있는 방으로 돌아가 빨간 버튼을 다시 누르세요. 방 끝에 있는 빨간 밸브를 조작하라는 메시지가 나타나면 조작하고 기다리세요. 직원이 있던 문이 열리고 보상이 나타납니다.
+
+시련 보상을 획득한 후, 그 중 티켓의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Incinerate the lies ticket','Incinerate the lies']}));}
+if(isDone('explore_Extort')){arr.push(q('extort_tape','[Extort - 비디오 테이프 확보]',`내부에서 무작위로 생성되는 비디오 테이프인, Reshape the incapable를 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'main',{type:'unlockOne',answers:['Release']}));arr.push(q('trial4_extort','[Extort - 시련 4]',`테이블에 묶여 기계에 연결된 직원이 있는 창고를 찾으세요. 함선 뒤쪽에서 첫 번째 언덕을 지나 오른쪽으로 약간 꺾어 두 번째 언덕까지 가세요. 창고는 언덕 아래쪽에 있습니다. 비상구 중 하나도 이곳에 있습니다. 기계 오른쪽에 가스통 세 개와 세 곳의 위치 이름이 적혀 있습니다. 가스통을 가져다가 이 위치 중 한 곳으로 가세요. 창고 벽에 지도가 있으니 참고하세요. 위치에 도착하면 직원이 갇혀 있는 분쇄기 근처의 발전기에 가스통을 넣어 연료를 공급하세요. 직원이 분쇄기에 갈릴 때까지 기다렸다가 가득 찬 고어 버킷(Gore bucket)을 획득하세요. 창고로 돌아가서 직원이 연결된 기계에 고어를 넣으세요. 위 단계를 두 번 더 반복하세요. 창고 뒤쪽에 웅크릴 수 있는 구멍이 있는데, 그 구멍을 통해 물에 잠긴 건물로 들어갈 수 있습니다. 건물 내부의 무작위 위치에 파란색 열쇠가 생성되니 획득하세요. 점프는 익사를 방지합니다. 창고로 돌아가 직원 왼쪽에 있는 빨간 버튼을 누르고, 안내에 따라 지도 오른쪽에 있는 열쇠 슬롯에 파란 열쇠를 넣으세요. 잠시 후 보상이 분쇄기 앞에 나타납니다.
+
+시련 보상을 획득한 후, 그 중 티켓의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Grind the deluded ticket','Grind the deluded']}));}
+if(isDone('explore_Release')) arr.push(q('trial5_release','[Release - 시련 5]',`마지막 단계까지는 필수 사항은 아니지만, "무능력자를 재창조하라(RESHAPE THE INCAPABLE)"라고 적힌 표지판이 있는 문을 찾아 위치를 기억해 두는 것이 좋습니다. 기계에 갇힌 직원이 있는 방을 찾아 위치를 기억해 두세요. "기계 부품(Machine parts)" 스크랩 세 개를 찾아 해당 방으로 가져와 기계에 넣으세요. 이 부품들은 전기 게이트 뒤에 선반이 있는 작은 서버실에서 생성됩니다. 플레이어가 기계 부품을 들고 전기 게이트를 통과하면 99HP의 피해를 입습니다. 직원이 있는 방에서 빨간 버튼을 누르고 그 아래에 있는 기름통을 집어 들고, 방 안에 있는 발전기를 찾아 연료를 넣으세요. 발전기는 일반적으로 "백업 전원(BACKUP POWER)"이라고 적힌 표지판이 있는 통로 옆 방에 나타납니다. 직원이 있는 방으로 돌아가서 빨간 버튼을 다시 누르고 기다립니다. 직원의 모습이 재구성되고 큰 부저 소리가 나면 1단계의 문으로 돌아갑니다. 이제 문이 열려 있을 것입니다. TV 시청을 하기 전, 티켓을 받아 해당 좌표를 완료하세요.
+
+시련 보상을 획득한 후, 그 중 티켓의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Reshape the incapable ticket','Reshape the incapable']}));
+if(isDone('trial5_release')){arr.push(q('release_secret_coord','[Release - 비밀 좌표]',`시련을 클리어한 후, 방에 있는 TV를 켜고 시청하세요. 그러면 TV 옆 기계에 운명 아이템이 나타납니다.
+
+획득한 후, 해당 아이템의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Secret Coordinates']}));arr.push(q('release_very_secret_coord','[Release - 극비 좌표]',`시련 1~5를 모두 클리어하여 각 시험의 티켓을 보상으로 획득한 후, 시험을 완료한 방에서 TV를 켜기 전, 안내에 따라 TV 왼쪽에 있는 기계에 다섯 장의 티켓을 모두 넣으세요. TV를 켠 직후 기계에 운명 아이템이 나타납니다.
+
+획득한 후, 해당 아이템의 이름을 입력하세요.`,'main',{type:'itemAnswer',answers:['Very secret Coordinates']}));}
+if(isDone('release_secret_coord')) arr.push(q('repress_end5','[Repress - 결말 5]',`운명 아이템, 비밀 좌표(Secret Coordinates)를 삽입하고 함선을 이륙하세요.`,'main',{type:'normal'}));
+if(isDone('release_very_secret_coord')) arr.push(q('repress_end6','[Repress - 결말 6]',`운명 아이템, 극비 좌표(Very secret Coordinates)를 삽입하고 함선을 이륙하세요.`,'main',{type:'normal'}));
+if(['Acidir','Alcatras','Junic'].some(p=>isUnlocked(p))) arr.push(q('wesley_tape','[Wesley - 비디오 테이프 확보]',`${['Acidir','Alcatras','Junic'].map(p=>isUnlocked(p)?p:'???').join(', ')} 내부에서 무작위로 생성되는 비디오 테이프를 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Gloom']}));
+if(['Motra','Demetrica'].some(p=>isUnlocked(p))) arr.push(q('wesley_secret_files','[Wesley - 비밀 파일 확보]',`${['Motra','Demetrica'].map(p=>isUnlocked(p)?p:'???').join(', ')} 내부에서 무작위로 생성되는 비밀 파일(Secret files)을 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Alcatras']}));
+if(['Cosmocos','Polarus'].some(p=>isUnlocked(p))) arr.push(q('wesley_cunningham_visit','[Wesley - 커닝햄의 방문 확보]',`${['Cosmocos','Polarus'].map(p=>isUnlocked(p)?p:'???').join(', ')} 내부에서 무작위로 생성되는 커닝햄의 방문(Cunningham's visit)을 확보하여 기록하세요.
+
+기록한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Gratar']}));
+if(isDone('explore_Polarus')) arr.push(q('polarus_meteor','[Polarus - 운석 조사]',`일식 상태일 때, 오후 2시경에 하늘에서 유성이 나타나 오후 5시경에 추락합니다. 유성을 조사하세요.
+
+조사한 후, 좌표 등록이 완료된 행성을 입력하세요.`,'sub',{type:'unlockOne',answers:['Desolation']}));
+
+return arr.filter(x=>!isDone(x.id));}
+function renderQuests(){let qs=visibleQuests(); let active=qs.filter(x=>!isDone(x.id)), done=allKnownDoneQuestCards(); if(active.length===0){content.innerHTML='<div class="complete-all">당신은 모든 결말에 도달했습니다.\n축하드립니다.</div>';return;} let main=active.filter(x=>x.kind==='main'), sub=active.filter(x=>x.kind==='sub'); let html='<div class="scroll"><div class="quest-list">'+[...main,...sub,...done].map(renderQuestCard).join('')+'</div></div>'; content.innerHTML=html;}
+function allKnownDoneQuestCards(){return []}
+function formatQuestBody(text){
+ return (text||'')
+  .replace(/\n\n진행도:\s*\d+\s*\/\s*\d+/g,'')
+  .replace(/\r\n/g,'\n')
+  .replace(/([^\n.?!])([.?!])\s+(?=[가-힣A-Z0-9"“])/g,'$1$2\n\n')
+  .replace(/\n{3,}/g,'\n\n');
+}
+function toggleQuestCard(id){let card=document.getElementById('card_'+id); if(card) card.classList.toggle('open');}
+function renderQuestCard(qq){
+ let cls=`quest-card ${qq.kind==='sub'?'subq':'mainq'} ${isDone(qq.id)?'done':''}`;
+ let body=formatQuestBody(qq.body);
+ let progress='';
+ if(qq.type==='unlockMulti') progress=`<div class="progress-line">진행도: ${inputCount(qq.id)} / ${qq.max}</div>`;
+ if(qq.type==='progressOnly') progress=`<div class="progress-line">진행도: ${qq.current||0} / ${qq.max||1}</div>`;
+ if(qq.type==='unlockAny') progress=`<div class="progress-line">진행도: ${state.unlocked.length} / ${PLANETS.length}</div>`;
+ let btn='';
+ if(qq.id==='wesley_coord') btn=state.unlocked.length>=PLANETS.length ? `<button class="btn smallbtn" onclick="finishProgress('${qq.id}',${state.unlocked.length},${PLANETS.length})">완료</button>` : `<button class="btn smallbtn" onclick="openInput('${qq.id}')">좌표 등록</button>`;
+ else if(qq.type==='normal') btn=`<button class="btn smallbtn" onclick="finishNormal('${qq.id}')">완료</button>`;
+ else if(qq.type==='progressOnly') btn=`<button class="btn smallbtn" onclick="finishProgress('${qq.id}',${qq.current||0},${qq.max||1})">완료</button>`;
+ else btn=`<button class="btn smallbtn" onclick="openInput('${qq.id}')">완료</button>`;
+ return `<div class="${cls}" id="card_${qq.id}"><div class="quest-title" onclick="toggleQuestCard('${qq.id}')">${qq.title}</div><div class="quest-content"><div class="quest-body">${body}</div>${progress}<div class="quest-actions">${btn}</div><div class="input-box" id="input_${qq.id}"><input class="inline-input" id="field_${qq.id}" placeholder="${qq.type==='itemAnswer'?'이름을 입력하고 Enter':'행성 이름을 입력하고 Enter'}" onkeydown="if(event.key==='Enter') submitQuest('${qq.id}')"></div></div></div>`
+}
+function findQ(id){return visibleQuests().find(x=>x.id===id)}
+function openInput(id){document.querySelectorAll('.input-box').forEach(x=>x.style.display='none');let box=document.getElementById('input_'+id); if(box){let card=document.getElementById('card_'+id); if(card) card.classList.add('open'); box.style.display='block'; let f=document.getElementById('field_'+id); if(f){f.focus();} if(card) card.scrollIntoView({block:'nearest'});}}
+function finishNormal(id){complete(id);showPopup('완료되었습니다.');renderQuests();}
+function finishProgress(id,current,max){if(current<max){showPopup(`아직 완료할 수 없습니다. (${current} / ${max})`);return;} complete(id);showPopup('완료되었습니다.');renderQuests();}
+function submitQuest(id){let qq=findQ(id); if(!qq) return; let raw=document.getElementById('field_'+id).value.trim(); if(!raw) return; let n=norm(raw);
+ if(qq.id==='wesley_coord'){let target=PLANETS.find(p=>norm(p)===n); if(!target){showPopup('일치하는 행성 데이터가 없습니다.');return;} if(isUnlocked(target)){showPopup('이미 등록된 행성입니다.');return;} unlockPlanet(target);showPopup('좌표 등록 완료.');renderQuests();return;}
+ if(qq.type==='itemAnswer'){let ok=qq.answers.some(a=>norm(a)===n); if(!ok){showPopup('일치하는 데이터가 없습니다.');return;} complete(id);showPopup(id.startsWith('trial')?'완료되었습니다.':'좌표 등록 완료.');renderQuests();return;}
+ let target=(qq.answers||[]).find(p=>norm(p)===n); if(!target){showPopup('현재 임무와 일치하지 않습니다.');return;} if((state.questInputs[id]||[]).includes(target)){showPopup('이미 등록된 행성입니다.');return;} unlockPlanet(target); addInput(id,target); showPopup('좌표 등록 완료.'); if(qq.type==='unlockOne' || inputCount(id)>=qq.max) complete(id); renderQuests();}
+function ensureQuestUnlocks(){save();}
+function shipRepairText(){let gr=isUnlocked('Gratar')?'Gratar':'???'; let e=isUnlocked('Empra')?'Empra':'???'; let h=isUnlocked('Hyx')?'Hyx':'???'; return `[함선 수리 방법]\n\nRepress 외부에는 수리하고 동력을 공급하여 이륙할 수 있는 버려진 함선이 있습니다.\n\n이를 위해서는 장치 하나, 석유통(Oil barrels) 두 개, 그리고 손상되지 않은 조작 패널(Untampered operating panel)이 필요합니다.\n\n석유통은 여러 행성 내부에서 고철로 무작위 생성되며, Repress에서 흔하게 발견할 수 있습니다.\n\n손상되지 않은 조작 패널은 Galatry의 선물 가게에서 7000원으로 구입하거나,\n${gr}에서 제작하거나,\n${e}, ${h} 내부에서 고철로 무작위 생성되기도 합니다.\n\n정문 왼쪽에 장치를 삽입하여 전선 끝의 문을 여십시오.\n\n방에 있는 함선 왼쪽에 석유통 두 개를 배치하여 함선에 연료를 공급하십시오.\n\n연료가 채워지면 모니터 쪽으로 돌아가 키패드를 조작하고,\n위쪽 레버 → 아래쪽 레버 → 다시 위쪽 레버 순서로 조작하여 함선을 밖으로 이동시키십시오.\n\n방에서 곧장 달려나가 함선에 도달한 뒤 안으로 뛰어들어 손상되지 않은 조작 패널을 터미널에 올려놓으십시오.\n\n운명 아이템을 획득했다면 터미널 왼쪽 슬롯에 삽입할 수 있습니다.\n\n운명 아이템에 따라 다른 결말을 맞이할 수 있습니다.`}
+
+function endingsText(){
+ const endings=[
+  ['결말 1','repress_end1'],
+  ['결말 2','repress_end2'],
+  ['결말 3','repress_end3'],
+  ['결말 4','repress_end4'],
+  ['결말 5','repress_end5'],
+  ['결말 6','repress_end6'],
+  ['결말 초승달','roart_moon_ending']
+ ];
+ return `[결말]\n\n`+endings.map(([name,id])=>`${name} - ${isDone(id)?'달성':'미달성'}`).join('\n');
+}
+const infoItems=[{id:'repair',name:'함선 수리 방법',sticky:true},{id:'endings',name:'결말',sticky:true},{id:'floppy',name:'Floppy Disk (플로피 디스크)',planets:['Alcatras','Asteroid-13','Gloom','Infernis','Motra','Roart','Trite']},{id:'teach',name:'Teach the disloyal (불충한 자를 가르치다)',planets:['Calist','Filitrios','Motra','Trite']},{id:'secret_files',name:'Secret files (비밀 파일)',planets:['Motra','Demetrica']},{id:'cunningham_visit',name:"Cunningham's visit (커닝햄의 방문)",planets:['Cosmocos','Polarus']}];
+function renderInfo(){content.innerHTML=`<div class="scroll"><button class="btn reset-inline" onclick="resetProgress()">진행도 초기화</button><div class="info-list">${infoItems.map(it=>`<div class="info-card ${it.sticky?'sticky':''}" onclick="showInfoDetail('${it.id}')">${it.name}</div>`).join('')}</div></div>`}
+function showInfoDetail(id){
+ let it=infoItems.find(x=>x.id===id);
+ if(id==='repair'){
+  content.innerHTML=`<div class="scroll"><button class="btn back" onclick="renderInfo()">뒤로</button><div class="info-detail">${shipRepairText()}</div></div>`;
+  return;
+ }
+ if(id==='endings'){
+  content.innerHTML=`<div class="scroll"><button class="btn back" onclick="renderInfo()">뒤로</button><div class="info-detail">${endingsText()}</div></div>`;
+  return;
+ }
+ if(!it || !it.planets){renderInfo();return;}
+ let plist=it.planets.map(p=>`<div>${isUnlocked(p)?p:'???'}</div>`).join('');
+ content.innerHTML=`<div class="scroll"><button class="btn back" onclick="renderInfo()">뒤로</button><div class="info-detail">[${it.name}]
+
+좌표 데이터가 포함된 지침 물품입니다.
+
+행성 내부에서 무작위 고철로 발견됩니다.
+
+발견 가능 행성</div><div class="possible-grid">${plist}</div></div>`;
+}
+load(); if(state.introDone) showMain(); else startIntro();
+</script>
+</body>
+</html>
